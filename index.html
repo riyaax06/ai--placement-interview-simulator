@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Placement Interview Simulator</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="stars-overlay"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="app-container">
+        <!-- APP HEADER -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-brain-circuit logo-icon"></i>
+                <span class="logo-text">Elevate<span class="logo-accent">AI</span></span>
+            </div>
+            <div class="header-tag">Placement Mock Simulator</div>
+        </header>
+
+        <!-- MAIN CARDS CONTAINER -->
+        <main class="main-content">
+
+            <!-- SETUP SCREEN -->
+            <section id="setup-screen" class="view-card active">
+                <div class="card-header">
+                    <h2>Prepare for Success</h2>
+                    <p>Configure your mock interview session. Experience real-time AI feedback and speech-to-text response tracking.</p>
+                </div>
+
+                <form id="setup-form" onsubmit="event.preventDefault();">
+                    <div class="form-grid">
+                        <!-- Left inputs -->
+                        <div class="form-column">
+                            <div class="input-group">
+                                <label for="candidate-name"><i class="fa-regular fa-user"></i> Full Name</label>
+                                <input type="text" id="candidate-name" placeholder="Enter your name" required autocomplete="off">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="interview-role"><i class="fa-solid fa-briefcase"></i> Target Role</label>
+                                <div class="select-wrapper">
+                                    <select id="interview-role" required>
+                                        <option value="" disabled selected>Select interview role</option>
+                                        <option value="Software Engineer">Software Engineer (General)</option>
+                                        <option value="Frontend Developer">Frontend Developer</option>
+                                        <option value="Backend Developer">Backend Developer</option>
+                                        <option value="Data Analyst">Data Analyst</option>
+                                        <option value="Product Manager">Product Manager</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="interview-difficulty"><i class="fa-solid fa-gauge-high"></i> Difficulty Level</label>
+                                <div class="difficulty-options">
+                                    <input type="radio" name="difficulty" id="diff-easy" value="Easy">
+                                    <label for="diff-easy" class="diff-btn">Easy</label>
+                                    
+                                    <input type="radio" name="difficulty" id="diff-medium" value="Medium" checked>
+                                    <label for="diff-medium" class="diff-btn">Medium</label>
+                                    
+                                    <input type="radio" name="difficulty" id="diff-hard" value="Hard">
+                                    <label for="diff-hard" class="diff-btn">Hard</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right inputs (Gemini settings) -->
+                        <div class="form-column">
+                            <div class="api-card">
+                                <div class="api-card-header">
+                                    <h3><i class="fa-solid fa-key"></i> Gemini Live AI Mode (Optional)</h3>
+                                    <span class="badge offline" id="mode-badge">Offline Mode</span>
+                                </div>
+                                <p class="api-desc">Provide your Gemini API Key to enable fully dynamic questions, context-aware follow-ups, and professional grading. Kept only on your device.</p>
+                                
+                                <div class="input-group">
+                                    <label for="gemini-key">Gemini API Key</label>
+                                    <div class="password-input">
+                                        <input type="password" id="gemini-key" placeholder="AIzaSy...">
+                                        <button type="button" id="toggle-key-visibility" class="icon-btn" title="Toggle Visibility">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="key-help">
+                                        <span>Don't have a key? </span>
+                                        <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Get a free key from Google AI Studio <i class="fa-solid fa-up-right-from-square"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-card">
+                                <h3><i class="fa-solid fa-sliders"></i> Session Preferences</h3>
+                                <div class="toggle-group">
+                                    <div class="toggle-info">
+                                        <span class="toggle-title">Voice Interviewer (TTS)</span>
+                                        <span class="toggle-desc">AI reads questions out loud</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="pref-tts" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-footer">
+                        <button type="submit" id="start-interview-btn" class="btn primary-btn">
+                            <span>Start Placement Interview</span>
+                            <i class="fa-solid fa-circle-play"></i>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+
+            <!-- INTERVIEW SCREEN -->
+            <section id="interview-screen" class="view-card">
+                <div class="interview-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Candidate</span>
+                        <span id="display-candidate" class="meta-val">-</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Role</span>
+                        <span id="display-role" class="meta-val">-</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Difficulty</span>
+                        <span id="display-difficulty" class="meta-val">-</span>
+                    </div>
+                    <div class="meta-item ml-auto">
+                        <span class="meta-label">Time Elapsed</span>
+                        <span id="session-timer" class="meta-val highlight">00:00</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Progress</span>
+                        <span id="question-progress" class="meta-val">Q 1 / 5</span>
+                    </div>
+                </div>
+
+                <div class="interview-grid">
+                    <!-- AI INTERVIEWER VIEW -->
+                    <div class="interviewer-panel">
+                        <div class="avatar-container">
+                            <div class="avatar-ring ring-1"></div>
+                            <div class="avatar-ring ring-2"></div>
+                            <div class="avatar-ring ring-3"></div>
+                            <div class="ai-avatar">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                        </div>
+                        <h3 class="interviewer-name">Elevate AI Interviewer</h3>
+                        
+                        <!-- AI Speech Waveform Visualizer -->
+                        <div class="waveform" id="waveform">
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                        </div>
+                        
+                        <div class="interviewer-bubble">
+                            <p id="interviewer-question">Welcome candidate. Let's begin the interview. I am setting up the questionnaire details...</p>
+                        </div>
+
+                        <div class="tts-indicator" id="tts-playing-indicator">
+                            <i class="fa-solid fa-volume-high fa-beat"></i> Listening Voice Synthesis...
+                        </div>
+                    </div>
+
+                    <!-- CANDIDATE RESPONSE INPUT -->
+                    <div class="candidate-panel">
+                        <div class="input-header">
+                            <h3>Your Answer</h3>
+                            <div class="input-mode-label" id="input-status-text">Type your response or use voice dictation</div>
+                        </div>
+
+                        <div class="textarea-container">
+                            <textarea id="candidate-answer" placeholder="Start typing your structured answer here, or click the mic button below to speak..." required></textarea>
+                            
+                            <div class="speech-control-overlay" id="listening-overlay">
+                                <div class="mic-pulse">
+                                    <i class="fa-solid fa-microphone"></i>
+                                </div>
+                                <p>Listening to your voice... Speak clearly into your microphone.</p>
+                                <button type="button" id="stop-speech-btn" class="btn danger-btn-sm">Stop Dictation</button>
+                            </div>
+                        </div>
+
+                        <div class="response-controls">
+                            <div class="btn-group-left">
+                                <button type="button" id="mic-btn" class="btn secondary-btn square-btn" title="Toggle Voice Dictation (Speech to Text)">
+                                    <i class="fa-solid fa-microphone"></i>
+                                </button>
+                                <button type="button" id="mute-tts-btn" class="btn secondary-btn square-btn" title="Mute AI Speech Output">
+                                    <i class="fa-solid fa-volume-xmark"></i>
+                                </button>
+                            </div>
+
+                            <div class="btn-group-right">
+                                <button type="button" id="end-interview-btn" class="btn text-btn">
+                                    <i class="fa-solid fa-circle-stop"></i> End Early
+                                </button>
+                                <button type="button" id="submit-answer-btn" class="btn primary-btn btn-md">
+                                    <span>Submit Answer</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- FEEDBACK SCREEN -->
+            <section id="feedback-screen" class="view-card">
+                <div class="feedback-top">
+                    <div class="feedback-hero">
+                        <div class="trophy-icon">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h2>Interview Summary & Evaluation</h2>
+                        <p id="feedback-verdict">Interview successfully completed! Here is your custom metrics scorecard and suggested improvements.</p>
+                    </div>
+                </div>
+
+                <!-- SCORES METER ROW -->
+                <div class="scores-grid">
+                    <div class="score-card">
+                        <div class="progress-circle" data-score="0" id="score-technical">
+                            <svg>
+                                <circle cx="60" cy="60" r="50"></circle>
+                                <circle cx="60" cy="60" r="50" class="progress-value" id="circle-technical"></circle>
+                            </svg>
+                            <div class="score-percentage">0%</div>
+                        </div>
+                        <h4>Technical Competency</h4>
+                        <p class="score-desc">Accuracy, concepts & depth</p>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="progress-circle" data-score="0" id="score-communication">
+                            <svg>
+                                <circle cx="60" cy="60" r="50"></circle>
+                                <circle cx="60" cy="60" r="50" class="progress-value" id="circle-communication"></circle>
+                            </svg>
+                            <div class="score-percentage">0%</div>
+                        </div>
+                        <h4>Communication</h4>
+                        <p class="score-desc">Clarity, structuring & flow</p>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="progress-circle" data-score="0" id="score-problemsolving">
+                            <svg>
+                                <circle cx="60" cy="60" r="50"></circle>
+                                <circle cx="60" cy="60" r="50" class="progress-value" id="circle-problemsolving"></circle>
+                            </svg>
+                            <div class="score-percentage">0%</div>
+                        </div>
+                        <h4>Problem Solving</h4>
+                        <p class="score-desc">Structured thinking & logic</p>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="progress-circle" data-score="0" id="score-confidence">
+                            <svg>
+                                <circle cx="60" cy="60" r="50"></circle>
+                                <circle cx="60" cy="60" r="50" class="progress-value" id="circle-confidence"></circle>
+                            </svg>
+                            <div class="score-percentage">0%</div>
+                        </div>
+                        <h4>Confidence & Pace</h4>
+                        <p class="score-desc">Hesitations, speed & tone</p>
+                    </div>
+                </div>
+
+                <!-- OVERALL EVALUATION TEXT -->
+                <div class="evaluation-summary">
+                    <h3><i class="fa-solid fa-rectangle-list"></i> Detailed Evaluation Report</h3>
+                    <div class="summary-text-box" id="overall-feedback-text">
+                        Generating comprehensive feedback, please wait...
+                    </div>
+                </div>
+
+                <!-- QUESTION BREAKDOWN -->
+                <div class="question-breakdown-container">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Question-by-Question Review</h3>
+                    <div class="qa-list" id="review-qa-list">
+                        <!-- JS injected list items -->
+                    </div>
+                </div>
+
+                <div class="feedback-actions">
+                    <button type="button" id="restart-interview-btn" class="btn secondary-btn">
+                        <i class="fa-solid fa-rotate-left"></i> Try Another Mock
+                    </button>
+                    <button type="button" id="download-report-btn" class="btn primary-btn">
+                        <i class="fa-solid fa-download"></i> Save PDF / Print Report
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ERROR NOTIFICATION toast -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-exclamation toast-icon"></i>
+        <span class="toast-message" id="toast-message">Error message details.</span>
+    </div>
+
+    <!-- MAIN SCRIPT -->
+    <script src="app.js"></script>
+</body>
+</html>
